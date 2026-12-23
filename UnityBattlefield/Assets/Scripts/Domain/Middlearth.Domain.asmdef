@@ -1,0 +1,7 @@
+{
+  "name": "Middlearth.Domain",
+  "rootNamespace": "Middlearth.Domain",
+  "references": [],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

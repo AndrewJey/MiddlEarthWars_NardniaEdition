@@ -1,0 +1,6 @@
+{
+  "name": "Middlearth.Editor",
+  "references": ["Middlearth.Domain", "Middlearth.Presentation"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

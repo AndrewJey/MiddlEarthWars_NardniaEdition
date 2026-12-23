@@ -1,0 +1,6 @@
+{
+  "name": "Middlearth.Presentation",
+  "rootNamespace": "Middlearth.Presentation",
+  "references": ["Middlearth.Domain", "UnityEngine.UI", "Unity.InputSystem"],
+  "autoReferenced": true
+}
