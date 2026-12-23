@@ -1,4 +1,4 @@
-"""Turns the painted portraits of the MAUI game into transparent sprites for Unity.
+"""Turns the painted portraits into transparent sprites for Unity.
 
 usage: python cutouts.py [portrait ...]     (needs Pillow and numpy)
 
@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE.parents[1] / "CombatFantasyGame" / "Resources" / "Images"
+SOURCE = HERE / "portraits"
 TARGET = HERE.parent / "Assets" / "Resources" / "Fighters"
 SIZE = (680, 1020)
 
@@ -275,5 +275,5 @@ def cut(name):
 
 
 if __name__ == "__main__":
-    for portrait in sys.argv[1:] or sorted(p.stem for p in SOURCE.glob("*_*.png") if p.stem != "dotnet_bot"):
+    for portrait in sys.argv[1:] or sorted(p.stem for p in SOURCE.glob("*.png")):
         cut(portrait)

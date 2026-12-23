@@ -1,4 +1,4 @@
-"""Cuts the icon of the MAUI game into the three layers of an Android icon."""
+"""Cuts the icon of the game into the three layers of an Android icon."""
 from collections import deque
 from pathlib import Path
 
@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE.parents[1] / "CombatFantasyGame" / "Resources" / "AppIcon" / "app_icon.png"
+SOURCE = HERE / "app_icon.png"
 TARGET = HERE.parent / "Assets" / "Icon"
 
 # A phone may cut the icon to any shape, but never inside a circle of 66/108 of its side.
