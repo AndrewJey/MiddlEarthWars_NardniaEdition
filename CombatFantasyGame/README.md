@@ -27,7 +27,15 @@ Pasos generales (línea de comandos):
    - `dotnet publish -f net9.0-android -c Release`
 3. El APK quedará en una carpeta similar a:
    - `bin/Release/net9.0-android/*-Signed.apk`
-4. Copiar el APK al dispositivo Android (cable USB, correo, nube, etc.) e instalarlo habilitando orígenes desconocidos si es necesario.
+4. Copiar el APK al dispositivo Android (cable USB, correo, nube, etc.) e instalarlo habilitando orígenes desconocidos si es necesario. También se puede usar `adb install <apk>` con el teléfono conectado por USB.
+
+Para compilar y abrir el juego directamente en un emulador o teléfono conectado: `dotnet build -f net9.0-android -t:Run`.
+
+### Firma para publicar
+
+El APK se firma con `Resources/Keys/MiddlearthWars.keystore`, que no está en el repositorio, solo si las variables de entorno `ANDROID_SIGNING_STORE_PASS` y `ANDROID_SIGNING_KEY_PASS` tienen sus contraseñas. Sin ellas se usa la clave de desarrollo, que sirve para probar pero no para publicar.
+
+Los pasos para numerar y publicar una versión están en el [README principal](../README.md#publicar-una-versión).
 
 ## Cómo ejecutar el juego
 
@@ -166,6 +174,10 @@ La navegación se implementa con Shell (`AppShell`), registrando rutas para cada
 - En un dispositivo/emulador Android la ruta corresponde normalmente a `/data/data/com.andrewjey.middearthwars/files/logs/...`. Para extraerlo puedes usar `adb shell` / `adb pull` o el Device File Explorer de Visual Studio.
 - La misma pantalla incluye un botón “Compartir archivo de log” que utiliza el share sheet de Android para enviarte el archivo por correo, chat, etc. Úsalo cuando no puedas acceder al `data/` del dispositivo.
 - Si la app muestra el mensaje “Ocurrió un error inesperado…”, vuelve al menú principal, abre la sección de documentación y comparte el log resultante al reportar el problema.
+
+## Icono de la app
+
+El icono y la pantalla de bienvenida salen de `Resources/AppIcon/app_icon.png`. Para cambiarlos, sustituye ese archivo o las líneas `MauiIcon` y `MauiSplashScreen` del `.csproj`.
 
 ## Imágenes y requisito visual por turno
 

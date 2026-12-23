@@ -21,6 +21,12 @@ Tests: Unity 6000.7.1f1 in batch mode, `-runTests -testPlatform EditMode` and `P
 - **S6** "¿y la música original del juego?"
 - **S7** "¿se le puede poner efectos de sonido a los ataques, sanación/alimentación, uso de magia, avanzar/retroceder, y fallar?"
 
+- **S8** "preservar ambas versiones en main y que el juego simple se pueda trabajar/generar por separado del 3d [...] poder mejorar ambas por separado y crear sus propios releases nuevos de cada una"
+  - S8a Neither game reads files of the other.
+  - S8b The main README explains both, and how to build and publish each one with its own version and tag prefix (`clasico-`, `bosque-`).
+  - S8c The original keeps the sword and the rule of the missed attack (the user's "Si, por favor" to that question).
+  - S8d The branch is merged into `main` and pushed to GitHub. Releases are published only when the user asks.
+
 Assumptions: records are kept in JSON files, not SQLite (Unity does not include it). Dark mode turns the forest into night.
 Credits and rules name the technology of this version.
 
@@ -32,7 +38,8 @@ Credits and rules name the technology of this version.
 - [x] T4 (S5b-S5f) Domain: names, saved battles, records. Inline. Commit `59e4bda`.
 - [x] T5 (S5) Screens: menu, setup, battle, summary, stats, saved battles, credits, rules. Inline. Commit `e1aea5b`.
 - [x] T6 (S1) Android module installed through Unity Hub. Inline.
-- [x] T7 (S1) APK built (`d49e61f`), tried in Android 14 and its three faults fixed. Inline. Commit: the one that adds L10.
+- [x] T7 (S1) APK built (`d49e61f`), tried in Android 14 and its three faults fixed. Inline. Commit `c5b9d03`.
+- [ ] T8 (S8) Two independent games in `main`. Inline.
 
 ## Log
 
@@ -50,3 +57,6 @@ Credits and rules name the technology of this version.
   2. The first gesture to go back after opening the game was lost: `wasPressedThisFrame` does not see a key pressed and released at once the first time it is read. An `InputAction` listens instead.
   3. Going back to put the keyboard away while writing a name led to the menu. Now it only ends the writing, and keeps the name.
 - **L11** (2026-12-23) Also looked at in Android: menu and fonts, Japanese, typing with the on-screen keyboard, a notice, turns and attacks, saving, closing the game and continuing, leaving to another app and returning, a camera cutout, and going back from the menu to quit. Suite inside Android: 39 passed, 1 skipped (Windows only), run before fault 3 was fixed; fault 3 was then tried by hand. With the three fixes: EditMode 52/52, PlayMode 40 passed and 2 skipped in the editor, 42/42 in the built Windows game. Limits: the emulator needed a copy of the APK with the wait hints `SEVL` and `WFE` of `libunity.so` replaced by `NOP`, because its ARM translation rejects them and closes the game, and ran with OpenGL ES because Vulkan closed the emulator itself. The real APK has not run on a real phone, nor with Vulkan.
+- **L12** (2026-12-23) The user tried the APK: "Todo perfecto. Amé el juego."
+- **L13** (2026-12-23) "¿Hay alguna forma de preservar ambas versiones en main y que el juego simple se pueda trabajar/generar por separado del 3d? No quiero escoger una sobre la otra, si no preservar ambas. Por que el original era para un proyecto universitario, y el 3d es nuestra mejor obra de arte. Quiero preservar ambas en main y poder mejorar ambas por separado y crear sus propios releases nuevos de cada una". Then "Si, por favor" to: own copies of the art, new main README, merge into `main` and push, keeping the sword and the new rule in the original.
+- **L14** (2026-12-23) The only link between the games was the art pipeline. With its own copies, all the art was generated again in a folder without the original game: 15 of 15 files identical to the committed ones.

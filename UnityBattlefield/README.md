@@ -30,7 +30,19 @@ En Android, el botón o gesto de volver hace lo mismo que `Esc`. Mientras se esc
 
 El APK es para teléfonos de 64 bits con Android 8 o posterior y se juega en horizontal. Se instala junto al juego MAUI, sin reemplazarlo.
 
-Para probarlo hace falta un teléfono. Esta versión de Unity ya no compila para x86_64, y los emuladores de PC cierran el juego: la traducción de ARM64 de Android 14 (imágenes "Google APIs") no conoce `SEVL` ni `WFE`, dos instrucciones que usa el motor de Unity.
+### Firma para publicar
+
+Sin configurar nada, el APK se firma con la clave de pruebas de este PC. Sirve para probar, pero no para publicar: si la clave cambia, los jugadores tienen que desinstalar el juego para actualizarlo y pierden sus partidas.
+
+Antes del primer release, crea una clave propia en **Edit > Project Settings > Player > Android > Publishing Settings > Keystore Manager** y guárdala fuera del repositorio. Unity no recuerda las contraseñas: hay que escribirlas cada vez que se abre el proyecto.
+
+Para Windows se publica la carpeta `Builds/Windows` completa en un `.zip`, sin las subcarpetas que terminen en `DoNotShip`, si las hay. El `.exe` solo no funciona.
+
+Los pasos para numerar y publicar una versión están en el [README principal](../README.md#publicar-una-versión).
+
+### Probar en Android
+
+Hace falta un teléfono. Esta versión de Unity ya no compila para x86_64, y los emuladores de PC cierran el juego: la traducción de ARM64 de Android 14 (imágenes "Google APIs") no conoce `SEVL` ni `WFE`, dos instrucciones que usa el motor de Unity.
 
 ## Idiomas
 
@@ -95,7 +107,7 @@ El daño, la curación y los alcances son los mismos. Cambia esto:
 | `Assets/Scripts/Presentation` | Personajes, bosque, efectos, sonidos y guardado en disco |
 | `Assets/Scripts/Presentation/Screens` | Una clase por pantalla; `Navigator.cs` decide cuál sigue |
 | `Assets/Tests` | Pruebas de reglas (EditMode) y de la escena (PlayMode) |
-| `ArtPipeline` | Scripts de Python que generan los sprites, el bosque y el icono de Android |
+| `ArtPipeline` | Retratos e icono originales, y los scripts de Python que generan con ellos los sprites, el bosque y el icono de Android |
 | `Tools` | Script de Python que genera los sonidos |
 
 Cada personaje es una sola imagen sobre una malla que el código deforma. `FighterRig.cs` indica, por personaje, dónde están el arma y los pies.
@@ -110,4 +122,6 @@ python forest.py
 python icon.py
 ```
 
-`cutouts.py` recorta los retratos de `CombatFantasyGame/Resources/Images`. `forest.py` necesita que los recortes ya existan. `icon.py` separa el icono del juego MAUI en las capas que usa Android.
+`cutouts.py` recorta los retratos de `ArtPipeline/portraits`. `forest.py` necesita que los recortes ya existan. `icon.py` separa `ArtPipeline/app_icon.png` en las capas que usa Android.
+
+Los retratos y el icono son copias de los del juego MAUI. Cambiarlos aquí no cambia el otro juego.

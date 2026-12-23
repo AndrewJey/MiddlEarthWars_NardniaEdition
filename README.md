@@ -1,45 +1,55 @@
-# Middearth Wars (Android con .NET MAUI)
+# Middlearth Wars – Nardnia Edition
 
-Este repositorio contiene un único proyecto **.NET MAUI** pensado exclusivamente para Android. El proyecto real vive en `CombatFantasyGame/CombatFantasyGame.csproj` y ya incluye todo el XAML, imágenes y código necesarios para ejecutar el videojuego de combate por turnos Middearth Wars en un teléfono o emulador Android.
+Combate de fantasía por turnos para dos jugadores en el mismo dispositivo. Este repositorio contiene **dos juegos independientes** con los mismos personajes:
 
-## Requisitos previos
+| | Clásico | Bosque |
+| --- | --- | --- |
+| Qué es | El juego original, hecho para un proyecto universitario | La versión animada, en un campo de batalla 2D |
+| Carpeta | [`CombatFantasyGame/`](CombatFantasyGame/README.md) | [`UnityBattlefield/`](UnityBattlefield/README.md) |
+| Tecnología | .NET MAUI 9 y SQLite | Unity 6000.7.1f1 y archivos JSON |
+| Plataformas | Android | Android y Windows |
+| Identificador en Android | `com.andrewjey.middlearthwars` | `com.andrewjey.middlearthforest` |
+| Etiquetas de versión | `clasico-vX.Y.Z` | `bosque-vX.Y.Z` |
 
-- **.NET 9 SDK** (o la versión indicada en `global.json` si se añade en el futuro).
-- Workload de **.NET MAUI para Android** (`dotnet workload install maui`) y los complementos de Visual Studio 2022 17.10+ si prefieres usar IDE.
-- Android SDK + emulador o un dispositivo físico con modo desarrollador y depuración USB habilitada.
-- (Opcional) `adb` del Android Platform Tools para instalar el APK desde la terminal.
+Los dos viven en `main` y se pueden instalar en el mismo teléfono. El README de cada carpeta explica cómo abrirlo, jugarlo y modificarlo.
 
-## Flujo de compilación y publicación
+## Trabajar en un juego sin tocar el otro
+
+- Ninguno usa archivos del otro. Las imágenes, la música y las fuentes que comparten están copiadas en cada carpeta.
+- Un cambio de reglas, textos o imágenes en uno **no llega al otro**. Si debe estar en los dos, hay que hacerlo dos veces.
+- Crea una rama por cambio y empieza su nombre por el juego, por ejemplo `clasico/nuevo-sonido` o `bosque/nuevo-escenario`.
+
+## Compilar
+
+**Clásico**, desde la raíz del repositorio:
 
 ```bash
-# Restaurar workloads y paquetes una sola vez
-dotnet workload restore
-dotnet restore CombatFantasyGame/CombatFantasyGame.csproj
-
-# Compilación Debug para pruebas rápidas
-dotnet build CombatFantasyGame/CombatFantasyGame.csproj -f net9.0-android
-
-# Publicación Release y generación del APK firmado con la clave de desarrollo
 dotnet publish CombatFantasyGame/CombatFantasyGame.csproj -f net9.0-android -c Release
 ```
 
-El APK final queda en `CombatFantasyGame/bin/Release/net9.0-android/publish/*-Signed.apk`. Copia ese archivo a tu dispositivo y ejecútalo, o bien instala con `adb install <apk>` si está conectado por USB.
+**Bosque**, desde el menú de Unity: **Middlearth > Build for Android** o **Middlearth > Build for Windows**.
 
-## Ejecución en un emulador o dispositivo
+## Publicar una versión
 
-1. Abre un emulador Android desde Android Studio o Visual Studio, o bien conecta tu teléfono y acepta la depuración USB.
-2. Ejecuta `dotnet build` o `dotnet publish` con la opción `-t:Run` para lanzar la app directamente, por ejemplo:<br>`dotnet build CombatFantasyGame/CombatFantasyGame.csproj -f net9.0-android -t:Run`
-3. Si prefieres el APK, una vez generado cópialo y ábrelo en el dispositivo; acepta “instalar desde orígenes desconocidos” si se solicita.
+Cada juego lleva su propia numeración. Publicar uno no obliga a publicar el otro.
 
-## Logo de la app
+1. Sube el número de versión y guárdalo en `main`:
 
-El ícono mostrado en el lanzador de Android y en la pantalla de bienvenida se genera a partir de los archivos dentro de `CombatFantasyGame/Resources/AppIcon/`. Sustituye `appicon.svg` y `appiconfg.svg` por tu propio logo (mismas rutas y nombres) o actualiza el `<MauiIcon>` del `.csproj` para apuntar a nuevos recursos. El mismo logo se utilizará automáticamente para el icono instalado y demás tamaños generados por MAUI.
+   | | Clásico | Bosque |
+   | --- | --- | --- |
+   | Dónde | `CombatFantasyGame/CombatFantasyGame.csproj` | **Edit > Project Settings > Player** |
+   | Versión visible | Todas las líneas `ApplicationDisplayVersion` | **Version** |
+   | Número interno, siempre mayor que el anterior | `ApplicationVersion` | **Bundle Version Code** |
 
-## Archivos importantes
+2. Compila el juego con su clave de firma. El README de cada carpeta dice cómo.
+3. Crea la etiqueta y el release con los archivos compilados. Por ejemplo, para el Bosque:
 
-- `FantasyCombat.sln`: solución que ya apunta al proyecto MAUI real.
-- `CombatFantasyGame/CombatFantasyGame.csproj`: configuración Android y dependencias (`sqlite-net-pcl`, `Microsoft.Maui.Controls`).
-- `CombatFantasyGame/Platforms/Android/`: `AndroidManifest.xml`, `MainActivity` y recursos específicos de Android.
-- `CombatFantasyGame/README.md`: documentación de reglas de juego, pantallas y detalles funcionales.
+   ```bash
+   git tag -a bosque-v1.0.0 -m "Bosque 1.0.0"
+   git push origin bosque-v1.0.0
+   gh release create bosque-v1.0.0 UnityBattlefield/Builds/Android/MiddlearthForest.apk --title "Bosque 1.0.0" --notes "Primera versión"
+   ```
 
-Con esta estructura, basta abrir la solución en Visual Studio o usar `dotnet build`/`dotnet publish` para obtener un binario Android listo para instalar.
+Android solo actualiza un juego instalado si la versión nueva está firmada **con la misma clave** que la anterior. Guarda una copia de cada clave y de su contraseña fuera del repositorio, que las ignora a propósito.
+
+La etiqueta `v1.0.5` es anterior a esta separación. Conserva el juego clásico con la escopeta, antes de la espada y de la regla de perder el turno al fallar.
