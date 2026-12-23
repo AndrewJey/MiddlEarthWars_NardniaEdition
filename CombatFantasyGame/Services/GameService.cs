@@ -182,7 +182,7 @@ public class GameService
 
         if (attacker.HumanWeapon == HumanWeapon.Shotgun)
         {
-            // Escopeta: daño base con pequeño porcentaje extra (20%)
+            // Espada del caballero: daño base con pequeño porcentaje extra (20%)
             var extra = (int)Math.Round(baseDamage * 0.2);
             return baseDamage + extra;
         }

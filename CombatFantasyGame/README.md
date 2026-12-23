@@ -59,7 +59,7 @@ Pasos generales (línea de comandos):
    - Si la distancia es mayor que 0, solo pueden atacar:
      - Humanos con rifle francotirador.
      - Elfos con magia de aire.
-   - Para ataques cuerpo a cuerpo (escopeta, hacha, martillo, puños, espada, otros hechizos), primero se debe avanzar hasta que la distancia sea 0.
+   - Para ataques cuerpo a cuerpo (hacha, martillo, puños, espada, otros hechizos), primero se debe avanzar hasta que la distancia sea 0.
 5. Condición de victoria:
    - Gana el jugador que reduzca la vida del oponente a 0 HP o menos.
    - Si ambos llegan a 0 HP en el mismo turno, se considera empate.
@@ -75,7 +75,7 @@ Pasos generales (línea de comandos):
 
 Humanos
 - Armas disponibles:
-  - Escopeta: daño base aleatorio 1–5 con un 20% extra aprox.  
+  - Espada: daño base aleatorio 1–5 con un 20% extra aprox.  
   - Rifle francotirador:  
     - En cuerpo a cuerpo: daño base 1–5.  
     - A distancia (distancia > 0): daño elevado 10–20.
@@ -170,7 +170,7 @@ La navegación se implementa con Shell (`AppShell`), registrando rutas para cada
 
 - Las imágenes de personajes se cargan desde `Resources/Images`. Las imágenes de personajes han sido generadas por IA, a solicitud del encargado del proyecto, AndrewJey.
 - `BattlePage` muestra una imagen que cambia según el personaje activo y su combinación raza/arma/elemento:
-  - `human_shotgun.png`, `human_sniper.png`  
+  - `human_sword.png`, `human_sniper.png`  
   - `elf_fire.png`, `elf_earth.png`, `elf_air.png`, `elf_water.png`  
   - `orc_axe.png`, `orc_hammer.png`  
   - `beast_fists.png`, `beast_sword.png`

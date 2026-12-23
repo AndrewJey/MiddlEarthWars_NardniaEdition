@@ -259,7 +259,7 @@ public partial class BattlePage : ContentPage
     {
         return player.Race switch
         {
-            Race.Human when player.HumanWeapon == HumanWeapon.Shotgun => "human_shotgun.png",
+            Race.Human when player.HumanWeapon == HumanWeapon.Shotgun => "human_sword.png",
             Race.Human when player.HumanWeapon == HumanWeapon.SniperRifle => "human_sniper.png",
             Race.Elf when player.Element == ElfElement.Fire => "elf_fire.png",
             Race.Elf when player.Element == ElfElement.Earth => "elf_earth.png",

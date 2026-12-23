@@ -165,7 +165,7 @@
     <Content Include="CombatFantasyGame\Resources\Images\elf_earth.png" />
     <Content Include="CombatFantasyGame\Resources\Images\elf_fire.png" />
     <Content Include="CombatFantasyGame\Resources\Images\elf_water.png" />
-    <Content Include="CombatFantasyGame\Resources\Images\human_shotgun.png" />
+    <Content Include="CombatFantasyGame\Resources\Images\human_sword.png" />
     <Content Include="CombatFantasyGame\Resources\Images\human_sniper.png" />
     <Content Include="CombatFantasyGame\Resources\Images\orc_axe.png" />
     <Content Include="CombatFantasyGame\Resources\Images\orc_hammer.png" />

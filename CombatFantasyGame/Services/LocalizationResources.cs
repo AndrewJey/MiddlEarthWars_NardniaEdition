@@ -272,10 +272,10 @@ public static class LocalizationResources
             "水");
 
         Add(localization, "Weapon_Shotgun",
-            "Escopeta",
-            "Shotgun",
-            "Espingarda",
-            "ショットガン");
+            "Espada",
+            "Sword",
+            "Espada",
+            "剣");
 
         Add(localization, "Weapon_SniperRifle",
             "Rifle francotirador",
@@ -767,10 +767,10 @@ public static class LocalizationResources
             "種族と武器");
 
         Add(localization, "Docs_Humans",
-            "Humanos:\n- Escopeta: daño base 1–5 con +20% adicional.\n- Rifle francotirador: 1–5 en cuerpo a cuerpo, 10–20 a distancia.\n- Sanación: acción \"comer\" que recupera 42%–48% de la vida perdida.",
-            "Humans:\n- Shotgun: base damage 1–5 with +20% bonus.\n- Sniper rifle: 1–5 in melee, 10–20 at range.\n- Healing: \"eat\" action restoring 42%–48% of lost HP.",
-            "Humanos:\n- Espingarda: dano 1–5 com bônus de 20%.\n- Rifle de precisão: 1–5 no corpo a corpo, 10–20 à distância.\n- Cura: ação \"comer\" recupera 42%–48% da vida perdida.",
-            "人間:\n- ショットガン: 基本ダメージ1〜5に20%追加。\n- スナイパーライフル: 近接1〜5、遠距離10〜20。\n- 回復: 「食事」で失ったHPの42〜48%回復。");
+            "Humanos:\n- Espada: daño base 1–5 con +20% adicional.\n- Rifle francotirador: 1–5 en cuerpo a cuerpo, 10–20 a distancia.\n- Sanación: acción \"comer\" que recupera 42%–48% de la vida perdida.",
+            "Humans:\n- Sword: base damage 1–5 with +20% bonus.\n- Sniper rifle: 1–5 in melee, 10–20 at range.\n- Healing: \"eat\" action restoring 42%–48% of lost HP.",
+            "Humanos:\n- Espada: dano 1–5 com bônus de 20%.\n- Rifle de precisão: 1–5 no corpo a corpo, 10–20 à distância.\n- Cura: ação \"comer\" recupera 42%–48% da vida perdida.",
+            "人間:\n- 剣: 基本ダメージ1〜5に20%追加。\n- スナイパーライフル: 近接1〜5、遠距離10〜20。\n- 回復: 「食事」で失ったHPの42〜48%回復。");
 
         Add(localization, "Docs_Elves",
             "Elfos:\n- Fuego: daño base con +40%.\n- Tierra: +1 de daño y mayor precisión.\n- Aire: mejora daño a distancia y evasión como defensor.\n- Agua: 115 HP iniciales y mejor curación.",
