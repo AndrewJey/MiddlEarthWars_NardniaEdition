@@ -44,6 +44,38 @@ namespace Middlearth.Domain
 
         public void ScheduleHeal(double percentOfLostHealth) => PendingHealPercent = percentOfLostHealth;
 
+        public SavedFighter Save(int cell) => new SavedFighter
+        {
+            Class = Class.ToString(),
+            Name = Name,
+            Health = Health,
+            BleedTurns = BleedTurns,
+            BleedDamage = BleedDamage,
+            PendingHealPercent = PendingHealPercent,
+            Cell = cell
+        };
+
+        public static bool TryRestore(SavedFighter saved, out Fighter fighter)
+        {
+            fighter = null;
+            if (saved == null || !FighterClassExtensions.TryRead(saved.Class, out var fighterClass))
+            {
+                return false;
+            }
+
+            var restored = new Fighter(fighterClass, saved.Name);
+            if (saved.Health <= 0 || saved.Health > restored.MaxHealth)
+            {
+                return false;
+            }
+
+            restored.Health = saved.Health;
+            restored.ApplyBleed(saved.BleedTurns, saved.BleedDamage);
+            restored.ScheduleHeal(saved.PendingHealPercent);
+            fighter = restored;
+            return true;
+        }
+
         /// <summary>Runs the lingering effects that trigger when this fighter's turn starts.</summary>
         public TurnStartEffects StartTurn()
         {

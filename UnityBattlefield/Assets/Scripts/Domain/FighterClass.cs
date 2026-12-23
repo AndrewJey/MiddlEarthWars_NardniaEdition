@@ -1,3 +1,5 @@
+using System;
+
 namespace Middlearth.Domain
 {
     /// <summary>Every playable race + weapon/element combination of the original game.</summary>
@@ -17,6 +19,10 @@ namespace Middlearth.Domain
 
     public static class FighterClassExtensions
     {
+        /// <summary>Reads the name of a class from a file. Numbers are not names.</summary>
+        public static bool TryRead(string name, out FighterClass fighterClass) =>
+            Enum.TryParse(name, out fighterClass) && Enum.IsDefined(typeof(FighterClass), name);
+
         public static bool IsHuman(this FighterClass c) => c == FighterClass.HumanSword || c == FighterClass.HumanSniper;
 
         public static bool IsElf(this FighterClass c) => c >= FighterClass.ElfFire && c <= FighterClass.ElfWater;

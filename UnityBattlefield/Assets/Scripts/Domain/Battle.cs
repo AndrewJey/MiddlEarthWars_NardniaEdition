@@ -53,6 +53,30 @@ namespace Middlearth.Domain
             Arena = arena ?? new Arena();
         }
 
+        public SavedBattle Save(string name, DateTime now) => new SavedBattle
+        {
+            Name = name,
+            SavedAt = Records.Stamp(now),
+            ActiveSide = ActiveSide,
+            TurnNumber = TurnNumber,
+            Fighters = new[] { _fighters[0].Save(Arena.CellOf(0)), _fighters[1].Save(Arena.CellOf(1)) }
+        };
+
+        /// <summary>False when the file is damaged or does not fit this field.</summary>
+        public static bool TryRestore(SavedBattle saved, IRandomSource random, int cells, int maxDistance, out Battle battle)
+        {
+            battle = null;
+            if (saved?.Fighters == null || saved.Fighters.Length != 2 || saved.ActiveSide < 0 || saved.ActiveSide > 1 ||
+                !Fighter.TryRestore(saved.Fighters[0], out var side0) || !Fighter.TryRestore(saved.Fighters[1], out var side1) ||
+                !Arena.TryPlace(cells, maxDistance, saved.Fighters[0].Cell, saved.Fighters[1].Cell, out var arena))
+            {
+                return false;
+            }
+
+            battle = new Battle(side0, side1, random, arena) { ActiveSide = saved.ActiveSide, TurnNumber = Math.Max(1, saved.TurnNumber) };
+            return true;
+        }
+
         public Arena Arena { get; }
         public int ActiveSide { get; private set; }
         public int TurnNumber { get; private set; } = 1;

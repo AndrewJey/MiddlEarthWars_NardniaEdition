@@ -47,6 +47,22 @@ namespace Middlearth.Domain
             _cell[1] = _cell[0] + startDistance + 1;
         }
 
+        private Arena(int cells, int maxDistance, int cell0, int cell1)
+        {
+            Cells = cells;
+            MaxDistance = maxDistance;
+            _cell[0] = cell0;
+            _cell[1] = cell1;
+        }
+
+        /// <summary>Puts the fighters back where a saved battle left them, if the field allows it.</summary>
+        public static bool TryPlace(int cells, int maxDistance, int cell0, int cell1, out Arena arena)
+        {
+            var valid = cell0 >= 0 && cell1 < cells && cell1 > cell0 && cell1 - cell0 - 1 <= maxDistance;
+            arena = valid ? new Arena(cells, maxDistance, cell0, cell1) : null;
+            return valid;
+        }
+
         public int Cells { get; }
         public int MaxDistance { get; }
         public int Distance => _cell[1] - _cell[0] - 1;
