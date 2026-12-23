@@ -797,10 +797,10 @@ public static class LocalizationResources
             "距離とターン");
 
         Add(localization, "Docs_Distance",
-            "• La distancia inicia en 2 (lejos) y 0 significa combate cuerpo a cuerpo.\n• Si la distancia es mayor que 0, solo rifle francotirador o magia de aire pueden atacar.\n• Cada turno puedes atacar, sanar, avanzar o retroceder.",
-            "• Distance starts at 2 (far) and 0 means melee.\n• If distance > 0, only sniper rifles or air magic can attack.\n• Each turn you may attack, heal, advance, or retreat.",
-            "• A distância começa em 2 (longe) e 0 é corpo a corpo.\n• Se a distância > 0, apenas rifle de precisão ou magia de ar atacam.\n• Em cada turno é possível atacar, curar, avançar ou recuar.",
-            "• 距離は2から開始し、0で近接状態。\n• 距離>0のとき攻撃できるのはスナイパー／風魔法のみ。\n• 各ターンで攻撃／回復／前進／後退を選択。");
+            "• La distancia inicia en 2 (lejos) y 0 significa combate cuerpo a cuerpo.\n• Si la distancia es mayor que 0, solo rifle francotirador o magia de aire pueden atacar.\n• Cada turno puedes atacar, sanar, avanzar o retroceder.\n• Si fallas un ataque, pierdes el turno.",
+            "• Distance starts at 2 (far) and 0 means melee.\n• If distance > 0, only sniper rifles or air magic can attack.\n• Each turn you may attack, heal, advance, or retreat.\n• If you miss an attack, you lose the turn.",
+            "• A distância começa em 2 (longe) e 0 é corpo a corpo.\n• Se a distância > 0, apenas rifle de precisão ou magia de ar atacam.\n• Em cada turno é possível atacar, curar, avançar ou recuar.\n• Se você errar um ataque, perde o turno.",
+            "• 距離は2から開始し、0で近接状態。\n• 距離>0のとき攻撃できるのはスナイパー／風魔法のみ。\n• 各ターンで攻撃／回復／前進／後退を選択。\n• 攻撃を外すとターンを失う。");
 
         Add(localization, "Docs_TurnLogicHeader",
             "Lógica de turnos implementada",

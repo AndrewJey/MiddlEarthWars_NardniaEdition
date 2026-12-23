@@ -88,12 +88,11 @@ public class GameService
         }
     }
 
-    public string PerformAttack(out int damageDealt, out bool wasHit)
+    public string PerformAttack(out bool endsTurn)
     {
         if (CurrentSession is null)
         {
-            damageDealt = 0;
-            wasHit = false;
+            endsTurn = false;
             return _localizationService["Common_NoSession"];
         }
 
@@ -108,11 +107,13 @@ public class GameService
 
             if (!isSniper && !isAirMage)
             {
-                damageDealt = 0;
-                wasHit = false;
+                endsTurn = false;
                 return _localizationService["Battle_AttackOutOfRange"];
             }
         }
+
+        // Un ataque lanzado gasta el turno, acierte o falle.
+        endsTurn = true;
 
         // Precisión base
         var baseHitChance = 0.85;
@@ -130,14 +131,12 @@ public class GameService
             baseHitChance -= 0.15;
         }
 
-        wasHit = _random.NextDouble() <= baseHitChance;
-        if (!wasHit)
+        if (_random.NextDouble() > baseHitChance)
         {
-            damageDealt = 0;
             return _localizationService.GetString("Battle_AttackMissed", attacker.PlayerName);
         }
 
-        damageDealt = CalculateDamage(attacker, defender, CurrentSession.Distance);
+        var damageDealt = CalculateDamage(attacker, defender, CurrentSession.Distance);
         defender.CurrentHealth -= damageDealt;
 
         var resultMessage = _localizationService.GetString("Battle_AttackDamage", attacker.PlayerName, damageDealt);

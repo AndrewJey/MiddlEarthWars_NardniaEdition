@@ -84,13 +84,21 @@ namespace Middlearth.Domain.Tests
         }
 
         [Test]
-        public void MissDealsNoDamageAndKeepsTheTurn()
+        public void MissDealsNoDamageAndCostsTheTurn()
         {
             var battle = Duel(FighterClass.OrcHammer, FighterClass.HumanSword, new FixedRandom(real: 0.99));
             var result = battle.Attack();
             Assert.That(result.Outcome, Is.EqualTo(AttackOutcome.Missed));
-            Assert.That(result.EndsTurn, Is.False);
+            Assert.That(result.EndsTurn, Is.True);
             Assert.That(battle.Opponent.Health, Is.EqualTo(100));
+        }
+
+        [Test]
+        public void AnAttackOutOfRangeIsNotAMissAndKeepsTheTurn()
+        {
+            var result = Duel(FighterClass.OrcHammer, FighterClass.HumanSword, new FixedRandom(), 1).Attack();
+            Assert.That(result.Outcome, Is.EqualTo(AttackOutcome.OutOfRange));
+            Assert.That(result.EndsTurn, Is.False);
         }
 
         [Test]

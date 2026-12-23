@@ -74,7 +74,7 @@ public partial class BattlePage : ContentPage
                 return;
             }
 
-            var message = _gameService.PerformAttack(out var damage, out var wasHit);
+            var message = _gameService.PerformAttack(out var endsTurn);
             LastActionLabel.Text = message;
 
             var resultType = _gameService.GetBattleResultType();
@@ -85,7 +85,7 @@ public partial class BattlePage : ContentPage
                 return;
             }
 
-            if (damage > 0 || wasHit)
+            if (endsTurn)
             {
                 _gameService.CurrentSession!.NextTurn();
             }

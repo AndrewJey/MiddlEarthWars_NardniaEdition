@@ -32,8 +32,8 @@ namespace Middlearth.Domain
         public int SelfDamage { get; }
         public bool BleedApplied { get; }
 
-        /// <summary>As in the original game, only an attack that lands ends the turn.</summary>
-        public bool EndsTurn => Outcome == AttackOutcome.Hit;
+        /// <summary>A miss costs the turn. Trying from out of range does not: no attack was made.</summary>
+        public bool EndsTurn => Outcome != AttackOutcome.OutOfRange;
     }
 
     /// <summary>Turn-based duel. Knows the rules and nothing about how they are drawn.</summary>

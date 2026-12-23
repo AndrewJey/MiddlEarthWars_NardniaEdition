@@ -55,6 +55,7 @@ Pasos generales (línea de comandos):
      - Sanar
      - Avanzar (acercarse)
      - Retroceder (alejarse)
+   - Si falla un ataque, pierde el turno. Intentar atacar fuera de alcance no gasta el turno.
 4. Distancia y ataques:
    - Si la distancia es mayor que 0, solo pueden atacar:
      - Humanos con rifle francotirador.
