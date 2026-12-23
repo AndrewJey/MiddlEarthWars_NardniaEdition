@@ -37,9 +37,10 @@ Cada juego lleva su propia numeración. Publicar uno no obliga a publicar el otr
 
    | | Clásico | Bosque |
    | --- | --- | --- |
-   | Dónde | `CombatFantasyGame/CombatFantasyGame.csproj` | **Edit > Project Settings > Player** |
-   | Versión visible | Todas las líneas `ApplicationDisplayVersion` | **Version** |
-   | Número interno, siempre mayor que el anterior | `ApplicationVersion` | **Bundle Version Code** |
+   | Versión visible | `android:versionName` en `CombatFantasyGame/Platforms/Android/AndroidManifest.xml` | **Version** en **Edit > Project Settings > Player** |
+   | Número interno, siempre mayor que el anterior | `ApplicationVersion` en `CombatFantasyGame/CombatFantasyGame.csproj` | **Bundle Version Code**, en la misma ventana |
+
+   En el clásico, `versionName` manda sobre las líneas `ApplicationDisplayVersion` del `.csproj`. Cámbialas también, para que digan lo mismo.
 
 2. Compila el juego con su clave de firma. El README de cada carpeta dice cómo.
 3. Crea la etiqueta y el release con los archivos compilados. Por ejemplo, para el Bosque:
@@ -53,3 +54,5 @@ Cada juego lleva su propia numeración. Publicar uno no obliga a publicar el otr
 Android solo actualiza un juego instalado si la versión nueva está firmada **con la misma clave** que la anterior. Guarda una copia de cada clave y de su contraseña fuera del repositorio, que las ignora a propósito.
 
 La etiqueta `v1.0.5` es anterior a esta separación. Conserva el juego clásico con la escopeta, antes de la espada y de la regla de perder el turno al fallar.
+
+El APK de ese release usa el identificador `com.andrewjey.middearthwars`, sin la «l» de «middlearth». El proyecto actual usa `com.andrewjey.middlearthwars`, así que una versión nueva del clásico se instala como otra aplicación y no actualiza la de `v1.0.5`.

@@ -39,7 +39,7 @@ Credits and rules name the technology of this version.
 - [x] T5 (S5) Screens: menu, setup, battle, summary, stats, saved battles, credits, rules. Inline. Commit `e1aea5b`.
 - [x] T6 (S1) Android module installed through Unity Hub. Inline.
 - [x] T7 (S1) APK built (`d49e61f`), tried in Android 14 and its three faults fixed. Inline. Commit `c5b9d03`.
-- [ ] T8 (S8) Two independent games in `main`. Inline.
+- [x] T8 (S8) Two independent games in `main`. Inline. Commits `056419d`, `94a7348` and the one that adds L15.
 
 ## Log
 
@@ -60,3 +60,4 @@ Credits and rules name the technology of this version.
 - **L12** (2026-12-23) The user tried the APK: "Todo perfecto. Amé el juego."
 - **L13** (2026-12-23) "¿Hay alguna forma de preservar ambas versiones en main y que el juego simple se pueda trabajar/generar por separado del 3d? No quiero escoger una sobre la otra, si no preservar ambas. Por que el original era para un proyecto universitario, y el 3d es nuestra mejor obra de arte. Quiero preservar ambas en main y poder mejorar ambas por separado y crear sus propios releases nuevos de cada una". Then "Si, por favor" to: own copies of the art, new main README, merge into `main` and push, keeping the sword and the new rule in the original.
 - **L14** (2026-12-23) The only link between the games was the art pipeline. With its own copies, all the art was generated again in a folder without the original game: 15 of 15 files identical to the committed ones.
+- **L15** (2026-12-23) Each game built from an export of the commit without the other one. Original: `dotnet publish` of the README, 0 errors, five signed APKs (development key). Unity: EditMode 52/52 and the Windows build, 0 errors. Found on the way: `AndroidManifest.xml` of the original sets `versionName` to "Fully", which wins over `ApplicationDisplayVersion`; the release steps were corrected and tried on a copy (1.1.0, code 2). The APK published as `v1.0.5` is `com.andrewjey.middearthwars`, and the project now builds `com.andrewjey.middlearthwars`: a new release will not update the installed one. Nothing was changed about it: the user decides.
