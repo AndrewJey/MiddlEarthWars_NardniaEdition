@@ -27,11 +27,11 @@ Credits and rules name the technology of this version.
 ## Tasks
 
 - [x] T1 (S4) A miss costs the turn, in both games. Inline. Commit `8274b23`.
-- [x] T2 (S2, S3) Four languages and the fonts of the game. Inline.
-- [x] T3 (S7) Sound effects. Inline.
+- [x] T2 (S2, S3) Four languages and the fonts of the game. Inline. Commit `e1aea5b`.
+- [x] T3 (S7) Sound effects. Inline. Commits `5ec1df8`, `e1aea5b`.
 - [x] T4 (S5b-S5f) Domain: names, saved battles, records. Inline. Commit `59e4bda`.
-- [x] T5 (S5) Screens: menu, setup, battle, summary, stats, saved battles, credits, rules. Inline.
-- [ ] T6 (S1) Android module installed through Unity Hub. Inline.
+- [x] T5 (S5) Screens: menu, setup, battle, summary, stats, saved battles, credits, rules. Inline. Commit `e1aea5b`.
+- [x] T6 (S1) Android module installed through Unity Hub. Inline.
 - [ ] T7 (S1) APK built and tried. Inline.
 
 ## Log
@@ -44,3 +44,4 @@ Credits and rules name the technology of this version.
 - **L6** (2026-12-23) T3, T4 and T5 written. Saves and records keep class names, not numbers; files are written as a draft and then swapped; a damaged file is kept as `.damaged`. EditMode 52/52.
 - **L7** (2026-12-23) "ACEPTO" again for the Android licence. Unity Hub 4 has no headless install, and its window cannot be driven while it is minimized: T6 waits for the user to restore it.
 - **L8** (2026-12-23) T3, T4 and T5 checked. EditMode 52/52. PlayMode in the editor: 36 passed, 2 skipped (they only run in a built game). The same 38 in a built Windows game: 38/38, with real mouse, keyboard and typed names. Screens looked at in the four languages. T1 also tried with the combat code of the MAUI game: miss from near and far, hit, and out of range. Nobody has listened to the sounds yet: they were measured, not heard.
+- **L9** (2026-12-23) T6: module installed through Unity Hub (Android Build Support, OpenJDK, SDK and NDK; 2.96 GB to download, 10.64 GB on disk). T7, half done: the APK builds (48 MB, Android 8 or later, ARM64, signed with the debug key, no permissions asked) and carries the icon of the MAUI game. It has NOT been run yet: Unity 6.7 dropped x86_64 and the emulator images of this PC do not translate ARM64.

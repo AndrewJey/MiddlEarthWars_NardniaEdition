@@ -30,6 +30,8 @@ En Android, el botón o gesto de volver hace lo mismo que `Esc`.
 
 El APK es para teléfonos de 64 bits con Android 8 o posterior y se juega en horizontal. Se instala junto al juego MAUI, sin reemplazarlo.
 
+Esta versión de Unity ya no compila para x86_64, así que un emulador de PC solo lo abre si su imagen de Android traduce ARM64 (las que llevan "Google APIs").
+
 ## Idiomas
 
 Español, inglés, portugués y japonés. La primera vez se usa el idioma del dispositivo, o inglés si no es uno de los cuatro. Se cambia en el menú y el juego lo recuerda.
@@ -93,7 +95,7 @@ El daño, la curación y los alcances son los mismos. Cambia esto:
 | `Assets/Scripts/Presentation` | Personajes, bosque, efectos, sonidos y guardado en disco |
 | `Assets/Scripts/Presentation/Screens` | Una clase por pantalla; `Navigator.cs` decide cuál sigue |
 | `Assets/Tests` | Pruebas de reglas (EditMode) y de la escena (PlayMode) |
-| `ArtPipeline` | Scripts de Python que generan los sprites y el bosque |
+| `ArtPipeline` | Scripts de Python que generan los sprites, el bosque y el icono de Android |
 | `Tools` | Script de Python que genera los sonidos |
 
 Cada personaje es una sola imagen sobre una malla que el código deforma. `FighterRig.cs` indica, por personaje, dónde están el arma y los pies.
@@ -105,6 +107,7 @@ Con Python, Pillow y numpy, desde `ArtPipeline`:
 ```
 python cutouts.py
 python forest.py
+python icon.py
 ```
 
-`cutouts.py` recorta los retratos de `CombatFantasyGame/Resources/Images`. `forest.py` necesita que los recortes ya existan.
+`cutouts.py` recorta los retratos de `CombatFantasyGame/Resources/Images`. `forest.py` necesita que los recortes ya existan. `icon.py` separa el icono del juego MAUI en las capas que usa Android.
