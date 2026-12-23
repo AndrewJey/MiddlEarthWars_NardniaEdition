@@ -63,7 +63,7 @@
 	  <Optimize>True</Optimize>
 	  <ApplicationDisplayVersion>1.0.5</ApplicationDisplayVersion>
 	  <RunAOTCompilation>True</RunAOTCompilation>
-	  <ApplicationId>com.andrewjey.middlearthwars</ApplicationId>
+	  <ApplicationId>com.andrewjey.middearthwars</ApplicationId>
 	  <AndroidUseAapt2>True</AndroidUseAapt2>
 	  <AndroidCreatePackagePerAbi>True</AndroidCreatePackagePerAbi>
 	  <AndroidPackageFormat>apk</AndroidPackageFormat>
@@ -105,7 +105,7 @@
 	  <AndroidSigningStorePass>$(ANDROID_SIGNING_STORE_PASS)</AndroidSigningStorePass>
 	  <AndroidSigningKeyAlias>middlearthwars</AndroidSigningKeyAlias>
 	  <AndroidSigningKeyPass>$(ANDROID_SIGNING_KEY_PASS)</AndroidSigningKeyPass>
-	  <ApplicationId>com.andrewjey.middlearthwars</ApplicationId>
+	  <ApplicationId>com.andrewjey.middearthwars</ApplicationId>
 	  <AndroidUseAapt2>True</AndroidUseAapt2>
 	  <AndroidCreatePackagePerAbi>True</AndroidCreatePackagePerAbi>
 	  <AndroidEnableMultiDex>False</AndroidEnableMultiDex>

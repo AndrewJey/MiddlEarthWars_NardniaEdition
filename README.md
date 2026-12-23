@@ -8,7 +8,7 @@ Combate de fantasía por turnos para dos jugadores en el mismo dispositivo. Este
 | Carpeta | [`CombatFantasyGame/`](CombatFantasyGame/README.md) | [`UnityBattlefield/`](UnityBattlefield/README.md) |
 | Tecnología | .NET MAUI 9 y SQLite | Unity 6000.7.1f1 y archivos JSON |
 | Plataformas | Android | Android y Windows |
-| Identificador en Android | `com.andrewjey.middlearthwars` | `com.andrewjey.middlearthforest` |
+| Identificador en Android | `com.andrewjey.middearthwars` | `com.andrewjey.middlearthforest` |
 | Etiquetas de versión | `clasico-vX.Y.Z` | `bosque-vX.Y.Z` |
 
 Los dos viven en `main` y se pueden instalar en el mismo teléfono. El README de cada carpeta explica cómo abrirlo, jugarlo y modificarlo.
@@ -55,4 +55,4 @@ Android solo actualiza un juego instalado si la versión nueva está firmada **c
 
 La etiqueta `v1.0.5` es anterior a esta separación. Conserva el juego clásico con la escopeta, antes de la espada y de la regla de perder el turno al fallar.
 
-El APK de ese release usa el identificador `com.andrewjey.middearthwars`, sin la «l» de «middlearth». El proyecto actual usa `com.andrewjey.middlearthwars`, así que una versión nueva del clásico se instala como otra aplicación y no actualiza la de `v1.0.5`.
+El identificador del clásico se escribe sin la «l» de «middlearth», porque así se publicó en ese release. No lo corrijas: Android vería otra aplicación y no actualizaría la instalada.

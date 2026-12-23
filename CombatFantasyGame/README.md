@@ -35,6 +35,10 @@ Para compilar y abrir el juego directamente en un emulador o teléfono conectado
 
 El APK se firma con `Resources/Keys/MiddlearthWars.keystore`, que no está en el repositorio, solo si las variables de entorno `ANDROID_SIGNING_STORE_PASS` y `ANDROID_SIGNING_KEY_PASS` tienen sus contraseñas. Sin ellas se usa la clave de desarrollo, que sirve para probar pero no para publicar.
 
+La versión `v1.0.5` se publicó con un certificado cuya huella SHA-256 es `723a998542043de39536c18664af0c0eaa36ccff62dd4462e97f2fb57fdef7d8`. Una versión nueva solo la actualiza si tiene la misma huella. Compruébalo antes de publicar con `apksigner`, que viene en las *build-tools* del SDK de Android:
+
+`apksigner verify --print-certs bin/Release/net9.0-android/com.andrewjey.middearthwars-Signed.apk`
+
 Los pasos para numerar y publicar una versión están en el [README principal](../README.md#publicar-una-versión).
 
 ## Cómo ejecutar el juego
