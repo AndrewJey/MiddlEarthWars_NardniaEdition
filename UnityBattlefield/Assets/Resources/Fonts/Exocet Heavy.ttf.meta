@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 8f4d28e631d91214d9f2d8133137d9d1
+guid: 5067341f6d3148afaf2955f5c242a76c
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Open Sans
+  - Exocet
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

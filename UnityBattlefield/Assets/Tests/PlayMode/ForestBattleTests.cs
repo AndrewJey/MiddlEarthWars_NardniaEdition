@@ -1,11 +1,8 @@
 using System;
 using System.Collections;
-using System.IO;
 using Middlearth.Domain;
-using Middlearth.Presentation;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Middlearth.Presentation.Tests
@@ -13,30 +10,14 @@ namespace Middlearth.Presentation.Tests
     /// <summary>
     /// Plays the real scene. Set MIDDLEARTH_SHOTS to a folder to also save pictures of each moment.
     /// </summary>
-    public class ForestBattleTests
+    public class ForestBattleTests : GameTest
     {
-        private sealed class AlwaysHits : IRandomSource
-        {
-            public int Next(int minInclusive, int maxExclusive) => maxExclusive - 1;
-
-            public double NextDouble() => 0;
-        }
-
-        private BattleDirector _director;
-
-        [UnitySetUp]
-        public IEnumerator LoadScene()
-        {
-            yield return SceneManager.LoadSceneAsync("ForestBattle");
-            _director = UnityEngine.Object.FindAnyObjectByType<BattleDirector>();
-            Camera.main.aspect = 16f / 9f; // batch mode has no window to give the real shape
-            yield return null;
-        }
+        [SetUp]
+        public void Shape() => _camera.aspect = 16f / 9f; // batch mode has no window to give the real shape
 
         [UnityTest]
         public IEnumerator SpritesStopAtEveryLimitOfTheField()
         {
-            yield return Shot("01_selection");
             Begin(FighterClass.HumanSword, FighterClass.OrcHammer);
             var arena = _director.Battle.Arena;
             yield return new WaitForSeconds(.6f);
@@ -109,6 +90,7 @@ namespace Middlearth.Presentation.Tests
 
             Assert.That(_director.Battle.Outcome, Is.EqualTo(BattleOutcome.Side1Wins));
             yield return new WaitForSeconds(.2f);
+            Assert.That(_camera.WorldToViewportPoint(_director.ViewAt(1).Head).y, Is.LessThan(OnScreen("Message").yMin), "the winner must be in full view");
             yield return Shot("08_result");
         }
 
@@ -122,6 +104,17 @@ namespace Middlearth.Presentation.Tests
             yield return Idle();
             Assert.That(_director.Battle.FighterAt(1).Health, Is.EqualTo(80));
             Assert.That(_director.Battle.CanAttack, Is.False, "the axe cannot reach across the gap");
+        }
+
+        [UnityTest]
+        public IEnumerator AMissedAttackPassesTheTurn()
+        {
+            Begin(FighterClass.HumanSniper, FighterClass.OrcAxe, random: new AlwaysMisses());
+            _director.Attack();
+            yield return Idle();
+            Assert.That(_director.Battle.FighterAt(1).Health, Is.EqualTo(100));
+            Assert.That(_director.Battle.ActiveSide, Is.EqualTo(1));
+            Assert.That(_director.Battle.TurnNumber, Is.EqualTo(2));
         }
 
         [UnityTest]
@@ -151,14 +144,11 @@ namespace Middlearth.Presentation.Tests
             }
         }
 
-        [TearDown]
-        public void RestoreTime() => Time.timeScale = 1;
-
-        private void Begin(FighterClass a, FighterClass b, int advances = -1)
+        private void Begin(FighterClass a, FighterClass b, int advances = -1, IRandomSource random = null)
         {
             _director.Pick(0, a);
             _director.Pick(1, b);
-            _director.StartBattle(new AlwaysHits());
+            _director.StartBattle(random ?? new AlwaysHits());
             if (advances == 0)
             {
                 // Start face to face so melee fighters can hit at once.
@@ -170,16 +160,6 @@ namespace Middlearth.Presentation.Tests
                     view.position += Vector3.right * (side == 0 ? 1 : -1) * BattlefieldView.CellSize;
                 }
             }
-        }
-
-        private IEnumerator Idle()
-        {
-            for (var i = 0; i < 3000 && _director.Busy; i++)
-            {
-                yield return null;
-            }
-
-            Assert.That(_director.Busy, Is.False, "the action never finished");
         }
 
         private IEnumerator AssertBlocked(bool forward)
@@ -195,30 +175,5 @@ namespace Middlearth.Presentation.Tests
         }
 
         private static IEnumerator Shot(string shotName) => Shot(shotName, Camera.main, 1600, 900);
-
-        internal static IEnumerator Shot(string shotName, Camera camera, int width, int height)
-        {
-            var folder = Environment.GetEnvironmentVariable("MIDDLEARTH_SHOTS");
-            if (string.IsNullOrEmpty(folder))
-            {
-                yield break;
-            }
-
-            yield return null;
-            var target = new RenderTexture(width, height, 24);
-            var previous = camera.targetTexture;
-            camera.targetTexture = target;
-            Canvas.ForceUpdateCanvases();
-            camera.Render();
-            RenderTexture.active = target;
-            var picture = new Texture2D(width, height, TextureFormat.RGB24, false);
-            picture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            RenderTexture.active = null;
-            camera.targetTexture = previous;
-            Directory.CreateDirectory(folder);
-            File.WriteAllBytes(Path.Combine(folder, shotName + ".png"), picture.EncodeToPNG());
-            UnityEngine.Object.Destroy(target);
-            UnityEngine.Object.Destroy(picture);
-        }
     }
 }

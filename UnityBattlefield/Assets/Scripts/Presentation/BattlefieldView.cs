@@ -14,7 +14,11 @@ namespace Middlearth.Presentation
         private static readonly Color Open = new Color(.45f, 1, .45f, .55f);
         private static readonly Color Closed = new Color(1, .25f, .18f, .60f);
 
+        private static readonly Color Moonlight = new Color(.36f, .46f, .74f);
+
         private Camera _camera;
+        private SpriteRenderer[] _layers;
+        private ParticleSystem _fireflies;
         private Transform _front;
         private SpriteRenderer[] _cells;
         private SpriteRenderer[] _edges;
@@ -30,6 +34,7 @@ namespace Middlearth.Presentation
             var back = Layer("Forest", "Forest/forest_back", 0);
             back.position = Vector3.zero;
             _front = Layer("Ferns", "Forest/forest_front", 60);
+            _layers = new[] { back.GetComponent<SpriteRenderer>(), _front.GetComponent<SpriteRenderer>() };
             _front.localScale = Vector3.Scale(_front.localScale, new Vector3(1.15f, 1, 1)); // it slides, so it must be wider than the forest
 
             _cells = new SpriteRenderer[cells];
@@ -47,6 +52,31 @@ namespace Middlearth.Presentation
 
             Leaves();
             Fireflies();
+        }
+
+        /// <summary>By night the forest turns blue and there are many more fireflies.</summary>
+        public void Night(bool on)
+        {
+            foreach (var layer in _layers)
+            {
+                layer.color = on ? Moonlight : Color.white;
+            }
+
+            var emission = _fireflies.emission;
+            emission.rateOverTime = on ? 22 : 7;
+        }
+
+        /// <summary>No battle: no marks on the ground, and the camera goes back to the middle.</summary>
+        public void Rest()
+        {
+            foreach (var cell in _cells)
+            {
+                cell.color = Color.clear;
+            }
+
+            _edges[0].color = _edges[1].color = Color.clear;
+            _focus = 0;
+            _zoom = 5.3f;
         }
 
         public float CellX(int cell) => (cell - (_cellCount - 1) * .5f) * CellSize;
@@ -147,7 +177,7 @@ namespace Middlearth.Presentation
 
         private void Fireflies()
         {
-            var system = Particles("Fireflies", 40, new Vector3(0, -.5f, 0), new Vector3(21, 6, 1), 6);
+            var system = _fireflies = Particles("Fireflies", 100, new Vector3(0, -.5f, 0), new Vector3(21, 6, 1), 6);
             var main = system.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(3, 6);
             main.startSpeed = 0;

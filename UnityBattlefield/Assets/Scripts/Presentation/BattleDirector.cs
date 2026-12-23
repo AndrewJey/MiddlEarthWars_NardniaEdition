@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Middlearth.Domain;
 using UnityEngine;
@@ -7,7 +8,7 @@ namespace Middlearth.Presentation
 {
     /// <summary>
     /// Entry point of the scene. Asks the domain what happens, then plays it on screen.
-    /// Keyboard: A / left and D / right move the active fighter in that direction of the screen, space = attack, H = heal.
+    /// Keyboard: A / left and D / right move the active fighter in that direction of the screen, space = attack, H = heal, Esc = back.
     /// </summary>
     public sealed class BattleDirector : MonoBehaviour
     {
@@ -26,75 +27,129 @@ namespace Middlearth.Presentation
         [SerializeField] private FighterClass player2 = FighterClass.OrcHammer;
 
         [SerializeField, Range(0, 1)] private float musicVolume = .35f;
+        [SerializeField, Range(0, 1)] private float soundVolume = .8f;
 
         private readonly FighterClass[] _picks = new FighterClass[2];
+        private readonly string[] _names = new string[2];
         private readonly FighterView[] _views = new FighterView[2];
         private BattlefieldView _field;
         private Effects _effects;
+        private Sounds _sounds;
         private Hud _hud;
+        private Navigator _navigator;
 
         public Battle Battle { get; private set; }
         public bool Busy { get; private set; }
         public bool Playing => Battle != null && Battle.Outcome == BattleOutcome.InProgress;
+
+        /// <summary>The battle has just ended, before the loser falls.</summary>
+        public event Action<Battle> Decided;
 
         public FighterView ViewAt(int side) => _views[side];
 
         private void Awake()
         {
             startDistance = Mathf.Min(startDistance, maxDistance);
+            Texts.Language = LanguagePreference.Load();
+            Application.targetFrameRate = 60; // phones run at 30 unless told otherwise
             var title = Resources.Load<Font>("Fonts/LifeCraft_Font");
-            var body = Resources.Load<Font>("Fonts/OpenSans-Semibold");
+            var button = Resources.Load<Font>("Fonts/Starcraft Normal");
+            var body = Resources.Load<Font>("Fonts/UbuntuMono");
+            var accents = Resources.Load<Font>("Fonts/Exocet Heavy");
             var sceneCamera = Camera.main;
 
             _field = new GameObject("Battlefield").AddComponent<BattlefieldView>();
             _field.Build(sceneCamera, cells);
             _effects = new GameObject("Effects").AddComponent<Effects>();
             _effects.Initialize(body);
+            _sounds = new GameObject("Sounds").AddComponent<Sounds>();
+            _sounds.Initialize(soundVolume);
             _hud = new GameObject("Hud", typeof(RectTransform)).AddComponent<Hud>();
-            _hud.Build(sceneCamera, title, body);
+            _hud.Build(sceneCamera, new Kit(title, button, body, accents));
 
-            _hud.AttackPressed += Attack;
-            _hud.HealPressed += Heal;
-            _hud.AdvancePressed += () => Move(true);
-            _hud.RetreatPressed += () => Move(false);
-            _hud.FightPressed += () => StartBattle(new SystemRandomSource());
-            _hud.RematchPressed += () => StartBattle(new SystemRandomSource());
-            _hud.ChoosePressed += _hud.ShowSelection;
-            _hud.FighterPicked += Pick;
+            _hud.Battle.AttackPressed += Attack;
+            _hud.Battle.HealPressed += Heal;
+            _hud.Battle.AdvancePressed += () => Move(true);
+            _hud.Battle.RetreatPressed += () => Move(false);
+            _navigator = new Navigator(this, _field, _hud, new Storage());
 
             Pick(0, player1);
             Pick(1, player2);
-            _hud.ShowSelection();
+            _hud.Translate();
+            _navigator.Menu();
             PlayMusic();
         }
 
         public void Pick(int side, FighterClass fighter)
         {
             _picks[side] = fighter;
-            _hud.MarkPick(side, fighter);
+            _hud.Setup.MarkPick(side, fighter);
         }
 
-        public void StartBattle(IRandomSource random)
+        public void Name(int side, string player)
+        {
+            _names[side] = player;
+            _hud.Setup.WriteName(side, player);
+        }
+
+        public void Speak(Language language)
+        {
+            Texts.Language = language;
+            LanguagePreference.Save(language);
+            _hud.Translate();
+        }
+
+        public void StartBattle(IRandomSource random) =>
+            Enter(new Battle(NewFighter(0), NewFighter(1), random, new Arena(cells, startDistance, maxDistance)));
+
+        /// <summary>Goes on with a saved battle. False when the file is damaged or does not fit this field.</summary>
+        public bool Resume(SavedBattle saved, IRandomSource random)
+        {
+            if (!Battle.TryRestore(saved, random, cells, maxDistance, out var battle))
+            {
+                return false;
+            }
+
+            for (var side = 0; side < 2; side++)
+            {
+                Pick(side, battle.FighterAt(side).Class); // for the rematch
+                Name(side, battle.FighterAt(side).Name);
+            }
+
+            Enter(battle);
+            return true;
+        }
+
+        /// <summary>Takes the fighters out of the field.</summary>
+        public void Leave()
         {
             StopAllCoroutines();
             Busy = false;
-            Battle = new Battle(
-                new Fighter(_picks[0], FighterRig.For(_picks[0]).Name),
-                new Fighter(_picks[1], FighterRig.For(_picks[1]).Name),
-                random,
-                new Arena(cells, startDistance, maxDistance));
-
+            Battle = null;
             for (var side = 0; side < 2; side++)
             {
                 if (_views[side])
                 {
                     Destroy(_views[side].gameObject);
                 }
-
-                _views[side] = FighterView.Create(_picks[side], side == 0 ? 1 : -1, _field.CellPosition(Battle.Arena.CellOf(side)), transform, _effects, 10 + side);
             }
 
-            _hud.ShowBattle(Battle);
+            _field.Rest();
+        }
+
+        private Fighter NewFighter(int side) =>
+            new Fighter(_picks[side], string.IsNullOrEmpty(_names[side]) ? Texts.Player(side) : _names[side]);
+
+        private void Enter(Battle battle)
+        {
+            Leave();
+            Battle = battle;
+            for (var side = 0; side < 2; side++)
+            {
+                _views[side] = FighterView.Create(battle.FighterAt(side).Class, side == 0 ? 1 : -1, _field.CellPosition(battle.Arena.CellOf(side)), transform, _effects, _sounds, 10 + side);
+            }
+
+            _hud.ShowBattle(battle);
             Ready();
         }
 
@@ -125,7 +180,7 @@ namespace Middlearth.Presentation
             var limit = forward ? Battle.Advance() : Battle.Retreat();
             if (limit == MoveLimit.None)
             {
-                StartCoroutine(PlayMove());
+                StartCoroutine(PlayMove(forward));
             }
             else
             {
@@ -133,12 +188,23 @@ namespace Middlearth.Presentation
             }
         }
 
-        private bool CanAct => Playing && !Busy;
+        private bool CanAct => Playing && !Busy && !_hud.Dialog.Open;
 
         private void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null || !CanAct)
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                _navigator.Back();
+                return;
+            }
+
+            if (!CanAct)
             {
                 return;
             }
@@ -171,6 +237,8 @@ namespace Middlearth.Presentation
 
             yield return attacker.Attack(defender, ranged, hit, () =>
             {
+                _sounds.Play(hit ? attacker.Rig.Impact : Sounds.Miss);
+                _hud.Battle.Tell(Texts.Attacked(Battle.Active.Name, result));
                 if (!hit)
                 {
                     _effects.Text(defender.Head, Texts.Miss, Color.white, .8f);
@@ -186,7 +254,7 @@ namespace Middlearth.Presentation
                     attacker.Flash(new Color(1, .3f, .2f), .5f);
                 }
 
-                _hud.Refresh(Battle, false);
+                _hud.Battle.Refresh(Battle, false);
             });
 
             yield return new WaitForSeconds(.4f);
@@ -198,18 +266,22 @@ namespace Middlearth.Presentation
             Begin();
             var view = _views[Battle.ActiveSide];
             var healed = Battle.Heal();
+            _sounds.Play(view.Rig.Healing);
             _effects.Text(view.Head, "+" + healed, new Color(.5f, 1, .45f));
-            _hud.Refresh(Battle, false);
+            _hud.Battle.Tell(Texts.Healed(Battle.Active, healed));
+            _hud.Battle.Refresh(Battle, false);
             yield return view.Heal();
             yield return Finish(true);
         }
 
-        private IEnumerator PlayMove()
+        private IEnumerator PlayMove(bool forward)
         {
             Begin();
             var side = Battle.ActiveSide;
+            _sounds.Play(forward ? Sounds.Advance : Sounds.Retreat);
+            _hud.Battle.Tell(Texts.Moved(Battle.Active.Name, forward));
             _field.Focus(Battle.Arena);
-            _hud.Refresh(Battle, false);
+            _hud.Battle.Refresh(Battle, false);
             yield return _views[side].Walk(_field.CellX(Battle.Arena.CellOf(side)));
             yield return Finish(true);
         }
@@ -217,7 +289,7 @@ namespace Middlearth.Presentation
         private void Begin()
         {
             Busy = true;
-            _hud.Refresh(Battle, false);
+            _hud.Battle.Refresh(Battle, false);
             _field.ShowLimits(Battle.Arena, Battle.ActiveSide, false);
         }
 
@@ -249,7 +321,8 @@ namespace Middlearth.Presentation
                 yield break;
             }
 
-            _hud.Refresh(Battle, false);
+            Decided?.Invoke(Battle);
+            _hud.Battle.Refresh(Battle, false);
             for (var side = 0; side < 2; side++)
             {
                 if (Battle.FighterAt(side).IsDead)
@@ -259,7 +332,7 @@ namespace Middlearth.Presentation
             }
 
             yield return new WaitForSeconds(1.3f);
-            _hud.ShowResult(Message());
+            _hud.ShowSummary(Battle);
             Busy = false;
         }
 
@@ -268,17 +341,7 @@ namespace Middlearth.Presentation
             Busy = false;
             _field.Focus(Battle.Arena);
             _field.ShowLimits(Battle.Arena, Battle.ActiveSide, true);
-            _hud.Refresh(Battle, true);
-        }
-
-        private string Message()
-        {
-            switch (Battle.Outcome)
-            {
-                case BattleOutcome.Side0Wins: return Texts.Winner(0, Battle.FighterAt(0).Name);
-                case BattleOutcome.Side1Wins: return Texts.Winner(1, Battle.FighterAt(1).Name);
-                default: return Texts.Draw;
-            }
+            _hud.Battle.Refresh(Battle, true);
         }
 
         private void PlayMusic()

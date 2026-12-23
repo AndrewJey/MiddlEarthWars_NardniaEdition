@@ -1,63 +1,20 @@
+using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Middlearth.Domain;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace Middlearth.Presentation.Tests
 {
     /// <summary>Enters the game the way a player does: keys, clicks and windows of different shapes.</summary>
-    public class ScreenAndInputTests
+    public class ScreenAndInputTests : GameTest
     {
-        private sealed class AlwaysHits : IRandomSource
-        {
-            public int Next(int minInclusive, int maxExclusive) => maxExclusive - 1;
-
-            public double NextDouble() => 0;
-        }
-
-        private readonly List<InputDevice> _devices = new List<InputDevice>();
-        private BattleDirector _director;
-        private Camera _camera;
-        private RenderTexture _window;
-        private InputSettings.BackgroundBehavior _background;
-        private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
-
-        [UnitySetUp]
-        public IEnumerator LoadScene()
-        {
-            // Tests run without a focused window.
-            _background = InputSystem.settings.backgroundBehavior;
-            _editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
-            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            yield return SceneManager.LoadSceneAsync("ForestBattle");
-            _director = Object.FindAnyObjectByType<BattleDirector>();
-            _camera = Camera.main;
-            yield return null;
-        }
-
-        [TearDown]
-        public void Restore()
-        {
-            Time.captureDeltaTime = 0;
-            _devices.ForEach(InputSystem.RemoveDevice);
-            _devices.Clear();
-            InputSystem.settings.backgroundBehavior = _background;
-            InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
-            if (_window)
-            {
-                _camera.targetTexture = null;
-                Object.Destroy(_window);
-            }
-        }
-
         [Test]
         public void TheProjectEnablesTheInputSystemTheGameUses()
         {
@@ -73,6 +30,54 @@ namespace Middlearth.Presentation.Tests
             Assert.That(InputSystem.devices.Any(device => device is Keyboard && device.native), "no real keyboard");
             Assert.That(InputSystem.devices.Any(device => device is Mouse && device.native), "no real mouse");
         }
+
+#if UNITY_STANDALONE_WIN
+        /// <summary>Text does not travel like the other keys, so only a real message of Windows proves that names can be typed.</summary>
+        [UnityTest, UnityPlatform(RuntimePlatform.WindowsPlayer)]
+        public IEnumerator ABuiltGameWritesWhatThePlayerTypes()
+        {
+            const uint KeyDown = 0x100;
+            Push("NewGame");
+            yield return null;
+            var field = Find("Name 0").GetComponent<InputField>();
+            field.ActivateInputField();
+            yield return null;
+            yield return null;
+            foreach (var (letter, scanCode) in new[] { ('A', 0x1E), ('N', 0x31), ('A', 0x1E) })
+            {
+                Assert.That(PostMessage(GameWindow(), KeyDown, (IntPtr)letter, (IntPtr)(scanCode << 16 | 1)), "Windows did not take the key");
+                yield return null;
+                yield return null;
+            }
+
+            Assert.That(field.text, Is.EqualTo("ana").IgnoreCase);
+        }
+
+        private static IntPtr GameWindow()
+        {
+            for (var window = IntPtr.Zero; ;)
+            {
+                window = FindWindowEx(IntPtr.Zero, window, "UnityWndClass", null);
+                Assert.That(window, Is.Not.EqualTo(IntPtr.Zero), "the game has no window");
+                if (GetWindowThreadProcessId(window, IntPtr.Zero) == GetCurrentThreadId())
+                {
+                    return window;
+                }
+            }
+        }
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string windowClass, string title);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool PostMessage(IntPtr window, uint message, IntPtr key, IntPtr details);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr window, IntPtr process);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+#endif
 
         [UnityTest]
         public IEnumerator KeysMoveTheActiveFighterInTheDirectionOfTheScreen()
@@ -99,7 +104,10 @@ namespace Middlearth.Presentation.Tests
         {
             yield return Window(1600, 900);
             var mouse = Add<Mouse>();
+            yield return Click(mouse, "NewGame");
             yield return Click(mouse, "ElfFire");
+            Type("Name 0", "Ana");
+            Type("Name 1", "Luis");
             yield return Click(mouse, "Fight");
             Assert.That(_director.Playing, "the Fight button starts the battle");
             Assert.That(_director.Battle.FighterAt(0).Class, Is.EqualTo(FighterClass.ElfFire));
@@ -109,16 +117,144 @@ namespace Middlearth.Presentation.Tests
             Assert.That(_director.Battle.Arena.CellOf(0), Is.EqualTo(cell + 1));
         }
 
+        [TestCase(SystemLanguage.Spanish, Language.Spanish)]
+        [TestCase(SystemLanguage.English, Language.English)]
+        [TestCase(SystemLanguage.Portuguese, Language.Portuguese)]
+        [TestCase(SystemLanguage.Japanese, Language.Japanese)]
+        [TestCase(SystemLanguage.French, Language.English)]
+        public void TheFirstTimeTheGameFollowsTheLanguageOfTheDevice(SystemLanguage device, Language expected) =>
+            Assert.That(LanguagePreference.For(device), Is.EqualTo(expected));
+
+        [UnityTest]
+        public IEnumerator PickingALanguageTranslatesTheGameAndIsRemembered()
+        {
+            yield return Window(1600, 900);
+            var mouse = Add<Mouse>();
+            yield return Click(mouse, "Spanish");
+            Assert.That(Words("NewGame"), Is.EqualTo("Nueva partida"));
+            yield return Click(mouse, "Japanese");
+            Assert.That(Words("NewGame"), Is.EqualTo("新しい対戦"));
+            yield return Click(mouse, "English");
+            Assert.That(Words("NewGame"), Is.EqualTo("New match"));
+
+            yield return Load();
+            Assert.That(Words("NewGame"), Is.EqualTo("New match"), "the choice survives closing the game");
+            _director.StartBattle(new AlwaysHits());
+            yield return null;
+            Assert.That(Words("Attack"), Does.StartWith("Attack"));
+            Assert.That(Words("Turn"), Does.StartWith("Turn 1").And.Contains("Player 1"));
+            Assert.That(Words("Health 0"), Does.Contain("Knight"));
+        }
+
+        [UnityTest]
+        public IEnumerator WordsWithAccentsUseAFontThatHasThem()
+        {
+            _hud.Show(_hud.Setup.Root);
+            _director.Speak(Language.Portuguese);
+            yield return null;
+            var fight = Find("Fight").GetComponentInChildren<Text>();
+            Assert.That(fight.text, Is.EqualTo("À luta!"));
+            Assert.That(fight.font.name, Is.EqualTo("Exocet Heavy"));
+            _director.Speak(Language.English);
+            Assert.That(fight.font.name, Is.EqualTo("Starcraft Normal"));
+        }
+
+        [UnityTest]
+        public IEnumerator EveryLanguageIsReadableOnEveryScreen(
+            [Values(Language.Spanish, Language.English, Language.Portuguese, Language.Japanese)] Language language)
+        {
+            yield return Window(1600, 900);
+            _director.Speak(language);
+            yield return Look(language, "menu");
+            foreach (var page in new[] { "Stats", "Rules", "Credits" })
+            {
+                Push(page);
+                yield return Look(language, "empty " + page);
+                Push("PageBack");
+            }
+
+            // The longest names, face to face, so the hints about limits show too.
+            _director.Pick(0, FighterClass.HumanSniper);
+            _director.Pick(1, FighterClass.OrcAxe);
+            Push("NewGame");
+            yield return Look(language, "setup");
+            Push("Fight");
+            yield return Look(language, "missing names");
+            Push("Accept");
+            Type("Name 0", new string('W', SetupScreen.NameLimit));
+            Type("Name 1", "Maximiliano Gonzalez");
+            Push("Fight");
+            yield return Look(language, "battle");
+            _director.Move(true);
+            yield return Idle();
+            _director.Move(true);
+            yield return Idle();
+            _director.Move(false);
+            yield return Idle();
+            _director.Move(true);
+            yield return Idle();
+            _director.Attack();
+            yield return Idle();
+            yield return Look(language, "after an attack");
+            Push("Save");
+            yield return Look(language, "save");
+            Push("Accept");
+            Push("Accept");
+            Push("Leave");
+            yield return Look(language, "leave");
+            Push("Accept");
+            yield return Look(language, "menu with a saved battle");
+            Push("NewGame");
+            Push("Load");
+            yield return Look(language, "saved battles");
+            Push("Saved");
+            yield return Look(language, "load");
+            Push("Accept");
+            for (var side = 0; side < 2; side++)
+            {
+                var fighter = _director.Battle.FighterAt(side);
+                fighter.TakeDamage(fighter.Health - 1);
+            }
+
+            while (_director.Playing)
+            {
+                _director.Attack();
+                yield return Idle();
+            }
+
+            yield return Look(language, "summary");
+            Push("ViewStats");
+            yield return Look(language, "stats");
+        }
+
+        private IEnumerator Look(Language language, string screen)
+        {
+            yield return null;
+            AssertReadable(language + " " + screen);
+            yield return Shot("30_" + language + "_" + screen.Replace(' ', '_'), _camera, 1600, 900);
+        }
+
         [UnityTest]
         public IEnumerator EverythingFitsInWindowsOfAnyUsualShape(
             [Values("1600x900", "1024x768", "1280x800", "2560x1080")] string size)
         {
             var parts = size.Split('x').Select(int.Parse).ToArray();
             yield return Window(parts[0], parts[1]);
-            AssertInside(size, "Fight", "Player 0", "Player 1");
+            _hud.Menu.AllowContinue(true); // the longest menu
+            yield return null;
+            AssertInside(size, "NewGame", "Continue", "Credits", "Spanish", "Japanese", "Night");
+            AssertApart(size, "Credits", "Portuguese");
+            AssertApart(size, "Japanese", "Night");
+            yield return Shot("20_" + size + "_menu", _camera, parts[0], parts[1]);
+
+            Push("NewGame");
+            yield return null;
+            AssertInside(size, "Fight", "Back", "Load", "Player 0", "Player 1", "Name 0", "Name 1");
             AssertApart(size, "Player 0", "Player 1");
-            AssertApart(size, "Player 0", "Fight");
-            yield return ForestBattleTests.Shot("20_" + size + "_selection", _camera, parts[0], parts[1]);
+            AssertApart(size, "Player 0", "Back");
+            AssertApart(size, "Player 1", "Load");
+            AssertApart(size, "Fight", "Load");
+            yield return Shot("20_" + size + "_setup", _camera, parts[0], parts[1]);
 
             _director.StartBattle(new AlwaysHits());
             for (var i = 0; i < 12 && _director.Battle.Arena.CellOf(0) > 0; i++)
@@ -130,9 +266,11 @@ namespace Middlearth.Presentation.Tests
 
             Assert.That(_director.Battle.Arena.CellOf(0), Is.Zero);
             yield return new WaitForSeconds(1.5f);
-            AssertInside(size, "Attack", "Heal", "Advance", "Retreat", "Health 0", "Turn", "Health 1");
+            AssertInside(size, "Attack", "Heal", "Advance", "Retreat", "Health 0", "Turn", "Health 1", "News", "Save", "Leave");
             AssertApart(size, "Health 0", "Turn");
             AssertApart(size, "Turn", "Health 1");
+            AssertApart(size, "Leave", "News");
+            AssertApart(size, "News", "Save");
             var half = _camera.orthographicSize * _camera.aspect;
             var middle = _camera.transform.position.x;
             foreach (var layer in new[] { "Forest", "Ferns" })
@@ -149,7 +287,14 @@ namespace Middlearth.Presentation.Tests
                 Assert.That(head.y, Is.LessThan(.88f), size + ": head of fighter " + side);
             }
 
-            yield return ForestBattleTests.Shot("20_" + size + "_battle", _camera, parts[0], parts[1]);
+            yield return Shot("20_" + size + "_battle", _camera, parts[0], parts[1]);
+
+            _hud.ShowSummary(_director.Battle);
+            yield return null;
+            AssertInside(size, "Message", "Rematch", "Choose", "ViewStats", "ToMenu");
+            AssertApart(size, "Turn", "Message");
+            var feet = _camera.WorldToViewportPoint(_director.ViewAt(1).transform.position).y;
+            Assert.That(OnScreen("Rematch").yMax, Is.LessThan(feet), size + ": the buttons cover the fighters");
         }
 
         [UnityTest]
@@ -172,86 +317,5 @@ namespace Middlearth.Presentation.Tests
 
             Assert.That(largest, Is.LessThan(.15f), "units moved in one frame");
         }
-
-        private T Add<T>() where T : InputDevice
-        {
-            var device = InputSystem.AddDevice<T>();
-            _devices.Add(device);
-            return device;
-        }
-
-        private IEnumerator Press(Keyboard keyboard, Key key)
-        {
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
-            yield return null;
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-            yield return null;
-            yield return Idle();
-        }
-
-        private IEnumerator Click(Mouse mouse, string button)
-        {
-            var target = Find(button);
-            var position = RectTransformUtility.WorldToScreenPoint(_camera, target.TransformPoint(target.rect.center));
-            foreach (var pressed in new[] { false, true, false })
-            {
-                InputSystem.QueueStateEvent(mouse, new MouseState { position = position }.WithButton(MouseButton.Left, pressed));
-                yield return null;
-                yield return null;
-            }
-
-            yield return Idle();
-        }
-
-        private IEnumerator Window(int width, int height)
-        {
-            _window = new RenderTexture(width, height, 24);
-            _camera.targetTexture = _window;
-            _camera.ResetAspect();
-            for (var i = 0; i < 3; i++)
-            {
-                yield return null;
-                Canvas.ForceUpdateCanvases();
-            }
-        }
-
-        private IEnumerator Idle()
-        {
-            for (var i = 0; i < 3000 && _director.Busy; i++)
-            {
-                yield return null;
-            }
-
-            Assert.That(_director.Busy, Is.False, "the action never finished");
-        }
-
-        /// <summary>First active element with that name: the cards of player 1 come before those of player 2.</summary>
-        private static RectTransform Find(string element)
-        {
-            var found = Object.FindAnyObjectByType<Hud>().GetComponentsInChildren<Image>().FirstOrDefault(image => image.name == element);
-            Assert.That(found, Is.Not.Null, element + " is not on screen");
-            return found.rectTransform;
-        }
-
-        private Rect OnScreen(string element)
-        {
-            var corners = new Vector3[4];
-            Find(element).GetWorldCorners(corners);
-            var min = _camera.WorldToViewportPoint(corners[0]);
-            var max = _camera.WorldToViewportPoint(corners[2]);
-            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-        }
-
-        private void AssertInside(string size, params string[] elements)
-        {
-            foreach (var element in elements)
-            {
-                var rect = OnScreen(element);
-                Assert.That(rect.xMin >= 0 && rect.yMin >= 0 && rect.xMax <= 1 && rect.yMax <= 1, $"{size}: {element} is cut: {rect}");
-            }
-        }
-
-        private void AssertApart(string size, string a, string b) =>
-            Assert.That(OnScreen(a).Overlaps(OnScreen(b)), Is.False, $"{size}: {a} and {b} overlap");
     }
 }

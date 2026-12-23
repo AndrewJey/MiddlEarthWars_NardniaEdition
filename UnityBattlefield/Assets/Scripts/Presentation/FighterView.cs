@@ -20,6 +20,7 @@ namespace Middlearth.Presentation
         private Material _material;
         private SpriteRenderer _shadow;
         private Effects _effects;
+        private Sounds _sounds;
         private Pose _pose;
         private Color _flash;
         private float _phase;
@@ -33,12 +34,13 @@ namespace Middlearth.Presentation
         public Vector3 Head => transform.position + new Vector3(0, Height * .93f, 0);
         private Vector3 WeaponTip => _body.TransformPoint(_puppet.WeaponTip(_pose, Facing));
 
-        public static FighterView Create(FighterClass fighterClass, int facing, Vector3 position, Transform parent, Effects effects, int order)
+        public static FighterView Create(FighterClass fighterClass, int facing, Vector3 position, Transform parent, Effects effects, Sounds sounds, int order)
         {
             var rig = FighterRig.For(fighterClass);
-            var view = new GameObject(rig.Name).AddComponent<FighterView>();
+            var view = new GameObject(rig.Sprite).AddComponent<FighterView>();
             view.transform.SetParent(parent, false);
             view.transform.position = position;
+            view._sounds = sounds;
             view.Build(rig, facing, effects, order);
             return view;
         }
@@ -135,6 +137,7 @@ namespace Middlearth.Presentation
                 case AttackStyle.Shot:
                     yield return To(new Pose { Lean = 9, Arm = _rig.Windup, Crouch = 24 }, .34f);
                     yield return new WaitForSeconds(.16f);
+                    _sounds.Play(_rig.Launch);
                     _effects.Flash(WeaponTip, _rig.Accent, 2.4f, .16f);
                     _effects.Sparks(WeaponTip, _rig.Accent, 7, 3.5f);
                     StartCoroutine(To(new Pose { Lean = -6, Arm = _rig.Strike }, .07f));
@@ -144,6 +147,7 @@ namespace Middlearth.Presentation
 
                 case AttackStyle.Cast:
                     yield return To(windup, .30f);
+                    _sounds.Play(_rig.Launch); // it gathers for as long as the light below, and then leaves
                     var charge = Textures.Spawn("Charge", Textures.Glow, transform, WeaponTip, Vector2.one * .3f, _rig.Accent, 41);
                     var unit = charge.transform.localScale / .3f;
                     for (var t = 0f; t < 1; t += Time.deltaTime / .42f)
@@ -166,6 +170,7 @@ namespace Middlearth.Presentation
 
                 default:
                     yield return To(windup, .26f);
+                    _sounds.Play(_rig.Launch);
                     StartCoroutine(To(strike, .11f));
                     yield return Lunge(.5f, .11f);
                     if (_rig.Style == AttackStyle.Slash)

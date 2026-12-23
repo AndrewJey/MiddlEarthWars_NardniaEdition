@@ -128,6 +128,7 @@ namespace Middlearth.Presentation
             mesh.font = _font;
             mesh.text = content;
             mesh.fontSize = 90;
+            mesh.fontStyle = FontStyle.Bold;
             mesh.characterSize = .075f;
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;

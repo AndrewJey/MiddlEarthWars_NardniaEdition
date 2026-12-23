@@ -1,0 +1,46 @@
+# Unity version: the full game, with sound and Android
+
+Objective: the Unity version offers everything the MAUI game has, plus sound effects and an Android build.
+Branch: `feature/unity-battlefield`. Delivery: `ask-on-risk` (push and PR are the user's decision).
+Tests: Unity 6000.7.1f1 in batch mode, `-runTests -testPlatform EditMode` and `PlayMode`.
+
+## Specs
+
+- **S1** "Instalar el módulo Android en Unity Hub, para poder ir a una versión con Android." The user accepted Google's SDK/NDK licence ("ACEPTO").
+- **S2** "Traducir los textos a los demás idiomas y que cambien según el idioma."
+- **S3** "Usar las fuentes del juego (WoW/WarCraft, Ubunto, StarCraft("
+- **S4** "Si falla, debe perder el turno, no puede seguir atacando después de haber fallado. Es un juego por turno, y fallar es esperado."
+- **S5** "¿y el menú del juego con registro de jugadores y todo lo que el juego originalmente tenía?" In the MAUI game that is:
+  - S5a Menu: title, subtitle, language, dark mode, new match, continue saved battle (only when there is one), stats, credits, rules.
+  - S5b Setup: a name for each player (required), race and weapon/element, start, load a saved battle.
+  - S5c Battle: player names, last action in words, save with a name (up to 60 letters, default "{0} vs {1} - Turno {2}").
+  - S5d Summary: winner by name, remaining health of both, back to the menu, stats.
+  - S5e Stats: wins, losses, draws, last race and weapon of each player, and match history.
+  - S5f Saved battles: list, confirm and load.
+  - S5g Credits and rules.
+- **S6** "¿y la música original del juego?"
+- **S7** "¿se le puede poner efectos de sonido a los ataques, sanación/alimentación, uso de magia, avanzar/retroceder, y fallar?"
+
+Assumptions: records are kept in JSON files, not SQLite (Unity does not include it). Dark mode turns the forest into night.
+Credits and rules name the technology of this version.
+
+## Tasks
+
+- [x] T1 (S4) A miss costs the turn, in both games. Inline. Commit `8274b23`.
+- [x] T2 (S2, S3) Four languages and the fonts of the game. Inline.
+- [x] T3 (S7) Sound effects. Inline.
+- [x] T4 (S5b-S5f) Domain: names, saved battles, records. Inline. Commit `59e4bda`.
+- [x] T5 (S5) Screens: menu, setup, battle, summary, stats, saved battles, credits, rules. Inline.
+- [ ] T6 (S1) Android module installed through Unity Hub. Inline.
+- [ ] T7 (S1) APK built and tried. Inline.
+
+## Log
+
+- **L1** (2026-12-22) Original request: "Instalar el  el módulo Android en Unity Hub, para poder ir a una versión con Android. / Traducir los textos a los demás idiomas y que cambien según el idioma. / Usar las fuentes del juego (WoW/WarCraft, Ubunto, StarCraft("
+- **L2** (2026-12-22) "También quiero agregar una regla. Si falla, debe perder el turno, no puede seguir atacando después de haber fallado. Es un juego por turno,  y fallar es esperado."
+- **L3** (2026-12-23) "¿y el menú del juego con registro de jugadores y todo lo que el juego originalmente tenía?, ¿y las fuentes oficiales de las letras?, ¿y la música original del juego?....que hablando de música, ¿se le puede poner efectos de sonido a los ataques, sanación/alimentación, uso de magia, avanzar/retroceder, y fallar?"
+- **L4** (2026-12-23) "ACEPTO" (licence of the Android SDK and NDK, 3.2 GB to download, 11.4 GB on disk).
+- **L5** T1 and T2 checked: EditMode 44/44, PlayMode 25 passed and 1 skipped (it only runs in a built game). S6: `theme.mp3` is byte for byte the same file in both games.
+- **L6** (2026-12-23) T3, T4 and T5 written. Saves and records keep class names, not numbers; files are written as a draft and then swapped; a damaged file is kept as `.damaged`. EditMode 52/52.
+- **L7** (2026-12-23) "ACEPTO" again for the Android licence. Unity Hub 4 has no headless install, and its window cannot be driven while it is minimized: T6 waits for the user to restore it.
+- **L8** (2026-12-23) T3, T4 and T5 checked. EditMode 52/52. PlayMode in the editor: 36 passed, 2 skipped (they only run in a built game). The same 38 in a built Windows game: 38/38, with real mouse, keyboard and typed names. Screens looked at in the four languages. T1 also tried with the combat code of the MAUI game: miss from near and far, hit, and out of range. Nobody has listened to the sounds yet: they were measured, not heard.
