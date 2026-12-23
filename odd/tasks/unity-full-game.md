@@ -32,7 +32,7 @@ Credits and rules name the technology of this version.
 - [x] T4 (S5b-S5f) Domain: names, saved battles, records. Inline. Commit `59e4bda`.
 - [x] T5 (S5) Screens: menu, setup, battle, summary, stats, saved battles, credits, rules. Inline. Commit `e1aea5b`.
 - [x] T6 (S1) Android module installed through Unity Hub. Inline.
-- [ ] T7 (S1) APK built and tried. Inline.
+- [x] T7 (S1) APK built (`d49e61f`), tried in Android 14 and its three faults fixed. Inline. Commit: the one that adds L10.
 
 ## Log
 
@@ -45,3 +45,8 @@ Credits and rules name the technology of this version.
 - **L7** (2026-12-23) "ACEPTO" again for the Android licence. Unity Hub 4 has no headless install, and its window cannot be driven while it is minimized: T6 waits for the user to restore it.
 - **L8** (2026-12-23) T3, T4 and T5 checked. EditMode 52/52. PlayMode in the editor: 36 passed, 2 skipped (they only run in a built game). The same 38 in a built Windows game: 38/38, with real mouse, keyboard and typed names. Screens looked at in the four languages. T1 also tried with the combat code of the MAUI game: miss from near and far, hit, and out of range. Nobody has listened to the sounds yet: they were measured, not heard.
 - **L9** (2026-12-23) T6: module installed through Unity Hub (Android Build Support, OpenJDK, SDK and NDK; 2.96 GB to download, 10.64 GB on disk). T7, half done: the APK builds (48 MB, Android 8 or later, ARM64, signed with the debug key, no permissions asked) and carries the icon of the MAUI game. It has NOT been run yet: Unity 6.7 dropped x86_64 and the emulator images of this PC do not translate ARM64.
+- **L10** (2026-12-23) "si" (download Google's Android 14 image, 1.56 GB, to try the APK in an emulator; deleted afterwards). T7 checked. Three faults that only a phone shows, each with a test seen failing first:
+  1. The on-screen keyboard covered the name of the battle being saved. A question answered by writing now goes to the top.
+  2. The first gesture to go back after opening the game was lost: `wasPressedThisFrame` does not see a key pressed and released at once the first time it is read. An `InputAction` listens instead.
+  3. Going back to put the keyboard away while writing a name led to the menu. Now it only ends the writing, and keeps the name.
+- **L11** (2026-12-23) Also looked at in Android: menu and fonts, Japanese, typing with the on-screen keyboard, a notice, turns and attacks, saving, closing the game and continuing, leaving to another app and returning, a camera cutout, and going back from the menu to quit. Suite inside Android: 39 passed, 1 skipped (Windows only), run before fault 3 was fixed; fault 3 was then tried by hand. With the three fixes: EditMode 52/52, PlayMode 40 passed and 2 skipped in the editor, 42/42 in the built Windows game. Limits: the emulator needed a copy of the APK with the wait hints `SEVL` and `WFE` of `libunity.so` replaced by `NOP`, because its ARM translation rejects them and closes the game, and ran with OpenGL ES because Vulkan closed the emulator itself. The real APK has not run on a real phone, nor with Vulkan.

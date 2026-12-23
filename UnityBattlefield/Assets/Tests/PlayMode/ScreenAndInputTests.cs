@@ -6,6 +6,7 @@ using Middlearth.Domain;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -97,6 +98,69 @@ namespace Middlearth.Presentation.Tests
             Assert.That(arena.CellOf(0), Is.EqualTo(first), "left moves player 1 to the left");
             yield return Press(keyboard, Key.A);
             Assert.That(arena.CellOf(1), Is.EqualTo(second), "A moves player 2 to the left");
+        }
+
+        /// <summary>Android creates its keyboard with the first gesture to go back, which presses and releases at once.</summary>
+        [UnityTest]
+        public IEnumerator TheFirstGestureToGoBackOnAPhoneIsNotLost()
+        {
+            Push("NewGame");
+            yield return null;
+            var keyboard = Add<Keyboard>();
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            yield return null;
+            Assert.That(OnView("Fight"), Is.False, "the game stays in the same screen");
+            Assert.That(OnView("NewGame"), "back leads to the menu");
+        }
+
+        /// <summary>On a phone, back is also how the keyboard is put away.</summary>
+        [UnityTest]
+        public IEnumerator GoingBackWhileWritingANameOnlyEndsTheWriting()
+        {
+            var keyboard = Add<Keyboard>();
+            Push("NewGame");
+            yield return null;
+            var field = Find("Name 0").GetComponent<InputField>();
+            field.ActivateInputField();
+            yield return null;
+            yield return null;
+            Assert.That(field.isFocused, "the name can be written");
+            field.text = "Ana";
+
+            yield return Press(keyboard, Key.Escape);
+            Assert.That(OnView("Fight"), "the players are still being chosen");
+            Assert.That(field.isFocused, Is.False);
+            Assert.That(field.text, Is.EqualTo("Ana"), "what was written stays");
+
+            yield return Press(keyboard, Key.Escape);
+            Assert.That(OnView("NewGame"), "the next one leads to the menu");
+        }
+
+        /// <summary>The keyboard of a phone on its side covers the lower two thirds of the screen.</summary>
+        [UnityTest]
+        public IEnumerator TheKeyboardOfAPhoneDoesNotCoverWhatIsWritten([Values("2400x1080", "1920x1080")] string size)
+        {
+            const float Covered = .66f;
+            var parts = size.Split('x').Select(int.Parse).ToArray();
+            yield return Window(parts[0], parts[1]);
+            Push("NewGame");
+            yield return null;
+            Assert.That(OnScreen("Name 0").yMin, Is.GreaterThan(Covered), "name of player 1");
+            Assert.That(OnScreen("Name 1").yMin, Is.GreaterThan(Covered), "name of player 2");
+
+            _director.StartBattle(new AlwaysHits());
+            yield return null;
+            Push("Save");
+            yield return null;
+            AssertInside(size, "Question", "Answer", "Accept", "Cancel");
+            Assert.That(OnScreen("Answer").yMin, Is.GreaterThan(Covered), "name of the saved battle");
+            yield return Shot("21_" + size + "_save", _camera, parts[0], parts[1]);
+
+            Push("Accept");
+            yield return null;
+            Assert.That(OnScreen("Question").center.y, Is.InRange(.45f, .65f), "a notice without writing stays in the middle");
         }
 
         [UnityTest]

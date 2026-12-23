@@ -19,7 +19,7 @@ Se juega con los botones de la pantalla o con el teclado. Las teclas de movimien
 | Sanar | `H` | `H` |
 | Volver | `Esc` | `Esc` |
 
-En Android, el botón o gesto de volver hace lo mismo que `Esc`.
+En Android, el botón o gesto de volver hace lo mismo que `Esc`. Mientras se escribe un nombre, la primera vez solo termina la escritura.
 
 ### Crear los ejecutables
 
@@ -30,7 +30,7 @@ En Android, el botón o gesto de volver hace lo mismo que `Esc`.
 
 El APK es para teléfonos de 64 bits con Android 8 o posterior y se juega en horizontal. Se instala junto al juego MAUI, sin reemplazarlo.
 
-Esta versión de Unity ya no compila para x86_64, así que un emulador de PC solo lo abre si su imagen de Android traduce ARM64 (las que llevan "Google APIs").
+Para probarlo hace falta un teléfono. Esta versión de Unity ya no compila para x86_64, y los emuladores de PC cierran el juego: la traducción de ARM64 de Android 14 (imágenes "Google APIs") no conoce `SEVL` ni `WFE`, dos instrucciones que usa el motor de Unity.
 
 ## Idiomas
 

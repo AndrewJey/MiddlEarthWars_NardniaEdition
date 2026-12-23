@@ -69,6 +69,19 @@ namespace Middlearth.Presentation
 
         public void WriteName(int side, string name) => _names[side].text = name;
 
+        /// <summary>Ends the writing of a name and keeps it. Says whether one was being written.</summary>
+        public bool StopWriting()
+        {
+            var written = Array.Find(_names, name => name.isFocused);
+            if (written == null)
+            {
+                return false;
+            }
+
+            written.DeactivateInputField(); // on a phone this also puts the keyboard away
+            return true;
+        }
+
         public void MarkPick(int side, FighterClass picked)
         {
             foreach (var pick in _picks[side])

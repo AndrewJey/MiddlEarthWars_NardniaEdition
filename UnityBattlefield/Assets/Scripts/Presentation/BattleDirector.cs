@@ -37,6 +37,7 @@ namespace Middlearth.Presentation
         private Sounds _sounds;
         private Hud _hud;
         private Navigator _navigator;
+        private InputAction _back;
 
         public Battle Battle { get; private set; }
         public bool Busy { get; private set; }
@@ -73,12 +74,20 @@ namespace Middlearth.Presentation
             _hud.Battle.RetreatPressed += () => Move(false);
             _navigator = new Navigator(this, _field, _hud, new Storage());
 
+            // Escape is also the gesture to go back of Android, which presses and releases at once. Asking for the key in
+            // every frame misses the first gesture, so an action listens for it.
+            _back = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape");
+            _back.performed += _ => _navigator.Back();
+            _back.Enable();
+
             Pick(0, player1);
             Pick(1, player2);
             _hud.Translate();
             _navigator.Menu();
             PlayMusic();
         }
+
+        private void OnDestroy() => _back.Dispose();
 
         public void Pick(int side, FighterClass fighter)
         {
@@ -193,18 +202,7 @@ namespace Middlearth.Presentation
         private void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null)
-            {
-                return;
-            }
-
-            if (keyboard.escapeKey.wasPressedThisFrame)
-            {
-                _navigator.Back();
-                return;
-            }
-
-            if (!CanAct)
+            if (keyboard == null || !CanAct)
             {
                 return;
             }

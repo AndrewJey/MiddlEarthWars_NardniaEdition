@@ -67,6 +67,10 @@ namespace Middlearth.Presentation
             {
                 _hud.Dialog.Close();
             }
+            else if (_hud.Setup.StopWriting())
+            {
+                return; // back only ended the writing
+            }
             else if (Visible(_hud.Page.Root))
             {
                 _closePage();
